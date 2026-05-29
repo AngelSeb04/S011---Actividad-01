@@ -56,46 +56,9 @@ public class BattleSystem {
 
             int playerMove = readOption(0, 3);
 
-            boolean playerFirst;
+            int enemyMove = random.nextInt(4);
 
-            if (player.getSpeed() > enemy.getSpeed()) {
-
-                playerFirst = true;
-            }
-
-            else if (enemy.getSpeed() > player.getSpeed()) {
-
-                playerFirst = false;
-            }
-
-            else {
-
-                playerFirst = random.nextBoolean();
-            }
-
-            if (playerFirst) {
-
-                player.useMove(playerMove, enemy);
-
-                if (!enemy.isFainted()) {
-
-                    int enemyMove = random.nextInt(4);
-
-                    enemy.useMove(enemyMove, player);
-                }
-            }
-
-            else {
-
-                int enemyMove = random.nextInt(4);
-
-                enemy.useMove(enemyMove, player);
-
-                if (!player.isFainted()) {
-
-                    player.useMove(playerMove, enemy);
-                }
-            }
+            executeTurn(player, enemy, playerMove, enemyMove);
 
             if (player.isFainted()) {
 
@@ -155,6 +118,30 @@ public class BattleSystem {
             }
 
             System.out.println("Invalid option.");
+        }
+    }
+
+    public boolean playerAttacksFirst(Pokemon player, Pokemon enemy) {
+        return player.getSpeed() >= enemy.getSpeed();
+    }
+
+    public void executeTurn(Pokemon player, Pokemon enemy, int playerMove, int enemyMove) {
+
+        if (playerAttacksFirst(player, enemy)) {
+
+            player.useMove(playerMove, enemy);
+
+            if (!enemy.isFainted()) {
+                enemy.useMove(enemyMove, player);
+            }
+
+            return;
+        }
+
+        enemy.useMove(enemyMove, player);
+
+        if (!player.isFainted()) {
+            player.useMove(playerMove, enemy);
         }
     }
 }

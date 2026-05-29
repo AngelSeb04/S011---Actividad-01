@@ -1,0 +1,40 @@
+name: Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-and-coverage:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run tests and coverage gate
+        id: maven-verify
+        shell: bash
+        run: |
+          set +e
+          mvn verify
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Upload JaCoCo report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-report
+          path: target/site/jacoco
+
+      - name: Fail if quality gate failed
+        if: steps.maven-verify.outputs.exit_code != '0'
+        run: exit 1
